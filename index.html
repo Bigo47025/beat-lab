@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Beat Lab: drum machine and synth in your browser</title>
+  <meta name="description" content="A 16-step drum machine and synth built with the Web Audio API. Every sound is generated live, with presets, tempo and swing, and one-click WAV export.">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <p class="eyebrow">16 steps · 8 drum voices · 1 synth · zero samples</p>
+      <h1>Beat Lab</h1>
+    </div>
+  </header>
+
+  <main class="wrap layout">
+    <section class="stage">
+      <div class="transport">
+        <button type="button" id="play" class="primary" aria-pressed="false">&#9654; Play <kbd>Space</kbd></button>
+        <label class="inline"><span>Tempo</span><input type="range" id="bpm" min="60" max="200" step="1"><output id="bpmOut"></output><small>BPM</small></label>
+        <label class="inline"><span>Swing</span><input type="range" id="swing" min="0" max="100" step="1"><output id="swingOut"></output></label>
+        <label class="inline"><span>Volume</span><input type="range" id="master" min="0" max="100" step="1"></label>
+      </div>
+
+      <div class="grid" id="seq" aria-label="Drum sequencer"></div>
+
+      <h2>Synth line <span id="synthName"></span></h2>
+      <div class="grid synth" id="roll" aria-label="Synth note grid"></div>
+
+      <canvas id="scope" width="900" height="120" aria-label="Live waveform and spectrum"></canvas>
+    </section>
+
+    <aside class="panel">
+      <label class="row"><span>Preset</span><select id="preset"></select></label>
+      <div class="buttons">
+        <button type="button" id="rand">Randomize</button>
+        <button type="button" id="clear">Clear</button>
+      </div>
+
+      <h2>Synth sound</h2>
+      <label class="row"><span>Wave</span>
+        <select id="wave"><option value="sawtooth">Saw</option><option value="square">Square</option><option value="triangle">Triangle</option><option value="sine">Sine</option></select></label>
+      <label class="row"><span>Key</span><select id="root"></select></label>
+      <label class="row"><span>Octave</span>
+        <select id="octave"><option value="1">Low</option><option value="2">Mid</option><option value="3">High</option></select></label>
+      <label class="row"><span>Filter <output id="cutoffOut"></output></span><input type="range" id="cutoff" min="200" max="8000" step="10"></label>
+
+      <h2>Export</h2>
+      <label class="row"><span>Length</span>
+        <select id="loops"><option value="1">1 bar</option><option value="2" selected>2 bars</option><option value="4">4 bars</option><option value="8">8 bars</option></select></label>
+      <button type="button" id="export" class="primary big">Download WAV</button>
+      <p class="hint" id="toast" role="status"></p>
+      <p class="hint">Space plays and stops. Click or drag across cells to paint. Every sound is made from oscillators and noise as it plays; there are no audio files.</p>
+    </aside>
+  </main>
+
+  <footer class="wrap foot">
+    <p>Made with the Web Audio API. Nothing is uploaded; your beat stays in this browser. <a href="https://github.com/Bigo47025/beat-lab">Source on GitHub</a>.</p>
+  </footer>
+
+  <script src="pattern.js"></script>
+  <script src="wav.js"></script>
+  <script src="audio.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
