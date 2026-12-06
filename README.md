@@ -1,20 +1,24 @@
 <div align="center">
 
-![Beat Lab: a 16-step drum grid, a synth note grid and a live scope](docs/lab.png)
-
-[![Live](https://img.shields.io/badge/Live_app-GitHub_Pages-ff4fa8?style=flat-square&labelColor=0a0620)](https://bigo47025.github.io/beat-lab/)
-[![No samples](https://img.shields.io/badge/Sounds-100%25_synthesized-4fe3ff?style=flat-square&labelColor=0a0620)](#how-the-sounds-are-made)
-[![License](https://img.shields.io/badge/License-MIT-lightgrey?style=flat-square&labelColor=0a0620)](LICENSE)
-
-</div>
+<a href="https://bigo47025.github.io/beat-lab/"><img src="docs/demo.gif" alt="Beat Lab demo" width="100%"></a>
 
 # Beat Lab
 
+**A drum machine and synth where every sound is built live by the Web Audio API.**
+
+<a href="https://bigo47025.github.io/beat-lab/"><img alt="Live demo" src="https://img.shields.io/badge/Live_demo-open-ff4fa8?style=for-the-badge&logo=githubpages&logoColor=white"></a>
+<img alt="JavaScript" src="https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black">
+<img alt="Web Audio" src="https://img.shields.io/badge/Web_Audio-8A2BE2?style=for-the-badge">
+<img alt="Canvas" src="https://img.shields.io/badge/Canvas-E34F26?style=for-the-badge&logo=html5&logoColor=white">
+<a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-3fb950?style=for-the-badge"></a>
+
+### [Open the live app →](https://bigo47025.github.io/beat-lab/)
+
+</div>
+
 A drum machine and synth that runs in your browser. Click in a beat, press play, and hear it. There are **no audio files anywhere in this project**: every kick, snare, hat and bass note is built from oscillators and filtered noise by the Web Audio API at the moment it plays.
 
-**[Open the live app](https://bigo47025.github.io/beat-lab/)**
-
-## What you can do
+## Features
 
 - **16-step sequencer** with 8 drum voices: kick, snare, clap, closed hat, open hat, tom, cowbell and a laser "zap"
 - **Synth line**: a grid of 8 notes (a two-octave minor pentatonic scale, so everything sounds good together) with one note per step. Pick the wave (saw, square, triangle or sine), the key, the octave and the filter
@@ -30,14 +34,16 @@ A drum machine and synth that runs in your browser. Click in a beat, press play,
 
 | Trap preset | On a phone |
 | :---: | :---: |
-| <img src="docs/trap.png" width="460" alt="Trap preset playing"> | <img src="docs/mobile.png" width="200" alt="Beat Lab on a phone"> |
+| <img src="docs/screenshots/trap.png" width="460" alt="Trap preset playing"> | <img src="docs/screenshots/mobile.png" width="200" alt="Beat Lab on a phone"> |
 
-## How the sounds are made
+## How it works
+
+### How the sounds are made
 
 Each voice is a few lines of Web Audio code. For example, the kick is a sine wave that sweeps quickly from 150 Hz down to 42 Hz, plus a tiny click at the start:
 
 ```js
-// audio.js: the kick drum
+// assets/js/audio.js: the kick drum
 kick: function (ctx, out, t, v) {
   var g = env(ctx, out, t, 1.0 * v, 0.5);          // loudness: jump up, then fade over half a second
   osc(ctx, "sine", 150, 42, t, 0.18, g);            // pitch: sweep 150 Hz down to 42 Hz in 0.18 s
@@ -58,12 +64,12 @@ kick: function (ctx, out, t, v) {
 
 The noise comes from a tiny seeded random generator rather than from a recording, so every export of the same beat sounds identical.
 
-## How timing stays tight
+### How timing stays tight
 
 JavaScript timers wobble, so the app never plays a sound "when the timer fires". Instead a timer wakes every 25 ms and schedules every step that starts in the next 120 ms on the **audio clock**, which is sample-accurate:
 
 ```js
-// app.js: the look-ahead scheduler
+// assets/js/app.js: the look-ahead scheduler
 function schedule() {
   while (nextTime < ctx.currentTime + 0.12) {
     A.playStep(ctx, master.input, state, nextStep, nextTime);   // sound is told exactly when to start
@@ -76,26 +82,27 @@ function schedule() {
 
 Swing delays every second 16th note by up to a third of a step.
 
-## WAV export
+### WAV export
 
-The export reuses the same voice code. It builds an `OfflineAudioContext` (an audio engine that runs faster than real time and plays to memory instead of speakers), schedules the pattern for the chosen number of bars plus a short tail, then `wav.js` writes a plain 16-bit PCM file, normalized to about -1 dB. Nothing is uploaded.
-
-## Files
-
-| File | What it does |
-| --- | --- |
-| `index.html`, `styles.css` | The page and its space-cowboy look |
-| `pattern.js` | The music data: presets, step timing, swing, notes, mute, randomize (no sound code, unit-tested) |
-| `audio.js` | The synthesized voices, the synth, the master chain and the offline render |
-| `wav.js` | Writes the `.wav` file |
-| `app.js` | Buttons, grids, the scheduler, the scope, saving |
-| `tests/` | Node unit tests, a headless-Chrome test that plays and exports, and the screenshot script |
+The export reuses the same voice code. It builds an `OfflineAudioContext` (an audio engine that runs faster than real time and plays to memory instead of speakers), schedules the pattern for the chosen number of bars plus a short tail, then `assets/js/wav.js` writes a plain 16-bit PCM file, normalized to about -1 dB. Nothing is uploaded.
 
 ## Privacy
 
 Everything happens in your browser. No accounts, no cookies, no network requests after the page loads. The only thing stored is your last beat, in `localStorage` on your own device.
 
-## Run it yourself
+## Tech
+
+- JavaScript
+- Web Audio API
+- HTML5 Canvas
+- No build step, no framework, no server: static files on GitHub Pages
+
+## Run locally
+
+```sh
+git clone https://github.com/Bigo47025/beat-lab.git
+cd beat-lab
+```
 
 Plain HTML, CSS and JavaScript, so any static server works:
 
@@ -105,6 +112,37 @@ node tests/logic.test.js          # unit tests, no install needed
 npm i puppeteer-core && node tests/browser.test.js   # plays the beat and exports a WAV; needs Chrome (set CHROME=/path)
 ```
 
+## Project structure
+
+```text
+beat-lab/
+├── assets/
+│   ├── css/  # styles
+│   │   └── styles.css  # The page and its space-cowboy look
+│   ├── img/  # icons and images
+│   │   └── icon.svg
+│   └── js/  # app code
+│       ├── app.js  # Buttons, grids, the scheduler, the scope, saving
+│       ├── audio.js  # The synthesized voices, the synth, the master chain and the…
+│       ├── pattern.js  # The music data: presets, step timing, swing, notes, mute,…
+│       └── wav.js  # Writes the .wav file
+├── docs/
+│   ├── screenshots/  # screenshots used in this README
+│   │   ├── lab.png
+│   │   ├── mobile.png
+│   │   └── trap.png
+│   ├── demo.gif  # short demo recording
+│   ├── hero.png  # README hero image
+│   └── social-preview.png  # 1280×640 link preview image
+├── tests/  # Node unit tests, a headless-Chrome test that plays and exports,…
+│   ├── browser.test.js
+│   ├── logic.test.js
+│   └── shots.js
+├── index.html  # the page (GitHub Pages serves it from the repo root)
+├── LICENSE  # MIT
+└── README.md
+```
+
 ## License
 
-[MIT](LICENSE)
+Released under the [MIT License](LICENSE).

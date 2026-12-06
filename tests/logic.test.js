@@ -1,7 +1,7 @@
 // Run: node tests/logic.test.js   (no dependencies)
 const assert = require('assert');
 global.self = global;
-const P = require('../pattern.js'); const W = require('../wav.js');
+const P = require('../assets/js/pattern.js'); const W = require('../assets/js/wav.js');
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; console.log('ok   ' + m); };
 
 Object.keys(P.PRESETS).forEach(name => {
